@@ -1,4 +1,4 @@
-# Name that Nation
+# Whereland
 
 A geography quiz: an unlabelled world map zooms to one country at a time and you name it.
 
@@ -10,4 +10,4 @@ Static site — `index.html` plus `countries-50m.json` (Natural Earth borders vi
 [world-atlas](https://github.com/topojson/world-atlas) package, ISC licence). D3 and
 topojson-client load from jsDelivr.
 
-Hosted on GitHub Pages at https://ntn.cooper.olfat.org
+Hosted on GitHub Pages at https://whereland.olfat.org

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Name that Nation</title>
+<title>Whereland</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ button,input{font:inherit;color:inherit}
 #prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--target);width:0;transition:width .4s}
 </style>
 <header id="bar">
- <h1>Name that Nation</h1>
+ <h1>Whereland</h1>
  <div class="stats" aria-live="polite">
   <span class="o">Correct <b id="sOk">0</b></span><span class="x">Gave up <b id="sGave">0</b></span><span>Wrong guesses <b id="sBad">0</b></span><span>Skipped <b id="sSkip">0</b></span><span>Left <b id="sLeft">–</b></span>
  </div>
@@ -335,7 +335,7 @@ function finish(){
  const ok=hist.filter(f=>S(f).res==='ok'),first=ok.filter(f=>!S(f).wrong).length;
  missed=hist.filter(f=>S(f).res!=='ok'||S(f).wrong);
  const pct=total?Math.round(first/total*100):0;
- const key='ntn-best-'+($('terr').checked?'t':'c'),best=+(store.get(key)||0);
+ const key='whereland-best-'+($('terr').checked?'t':'c'),best=+(store.get(key)||0);
  if(total>=50&&pct>best)store.set(key,pct);
  $('endT').textContent=ok.length+' of '+total+' named';
  const gave=hist.filter(f=>S(f).res==='gave').length,open=hist.filter(f=>!resolved(f)).length;
