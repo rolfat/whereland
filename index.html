@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit}
  </div>
  <div class="sp"></div>
  <div class="ctl">
-  <label class="tog"><input type="checkbox" id="terr"> Include territories</label>
+  <button class="btn" id="menu" type="button">Menu</button>
   <button class="btn" id="restart" type="button">Restart</button>
  </div>
  <div id="prog"></div>
@@ -142,7 +142,69 @@ button,input{font:inherit;color:inherit}
   <h2 id="endT"></h2>
   <p id="endS"></p>
   <ul id="miss"></ul>
-  <div class="row"><button class="btn pri" id="again" type="button">Play again</button><button class="btn" id="practice" type="button">Practise the misses</button><button class="btn" id="revisit" type="button">Go back to skipped</button></div>
+  <div class="row"><button class="btn pri" id="again" type="button">Play again</button><button class="btn" id="practice" type="button">Practise the misses</button><button class="btn" id="revisit" type="button">Go back to skipped</button><button class="btn" id="change" type="button">Change countries</button></div>
+ </div>
+</div>
+
+<style>
+#intro{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:rgba(5,20,32,.55);padding:16px}
+#intro.on{display:grid}
+#icard{background:var(--panel);border-radius:18px;padding:24px;width:min(660px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#icard h2{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;font-weight:300}
+#how{margin:0 0 20px;color:var(--muted)}
+.ihead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.ihead h3{margin:0;font-size:16px;font-weight:700}
+.ihead small{font-size:13px;color:var(--muted)}
+#groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px;margin:12px 0 4px}
+.grp{border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.grp.on{border-color:var(--target);background:light-dark(#fff7dc,#2c3424)}
+.grp.part{border-color:var(--target);border-style:dashed}
+.gt{display:block;width:100%;text-align:left;background:transparent;border:0;padding:10px 12px 8px;cursor:pointer}
+.gt .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.gt .ck{width:18px;height:18px;border-radius:5px;border:2px solid var(--edge);flex:none;display:grid;place-items:center;font-size:12px;line-height:1;color:#2b1d00}
+.grp.on .ck{background:var(--target);border-color:var(--target)}
+.grp.part .ck{border-color:var(--target)}
+.grp.part .ck::after{content:"";width:8px;height:2px;background:var(--target)}
+.gt .m{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wr{display:block;height:5px;border-radius:3px;background:var(--sea2);margin-top:8px;overflow:hidden}
+.wr i{display:block;height:100%;background:var(--ok)}
+.pk{border:0;border-top:1px solid var(--line);background:transparent;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted);text-align:left;cursor:pointer;min-height:36px}
+.pk:hover,.gt:hover{background:var(--sea2)}
+.pk[aria-expanded=true]{color:var(--ink)}
+#pick{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+#pick[hidden]{display:none}
+.pacts{display:flex;gap:6px;flex-wrap:wrap}
+.pacts .btn{min-height:32px;padding:3px 10px;font-size:13px}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.chip{display:flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;min-height:32px}
+.chip[aria-pressed=true]{border-color:var(--edge);background:light-dark(#fff,#0d2536)}
+.chip[aria-pressed=false]{color:var(--muted);text-decoration:line-through;opacity:.7}
+.chip b{font-weight:700;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--skip);flex:none}
+.dot.hi{background:var(--ok)}.dot.mid{background:var(--target)}.dot.lo{background:var(--bad)}
+.ifoot{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-top:20px}
+.ifoot .row{align-items:center}
+#icard:focus{outline:none}
+@media(max-width:520px){#icard{padding:18px 16px}#how{margin-bottom:14px}#groups{grid-template-columns:1fr 1fr;gap:8px}.gt{padding:8px 10px 6px}.gt .m{font-size:12px}.pk{padding:6px 10px;font-size:12px}}
+#icount{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+#istart{min-height:44px;padding:6px 24px;font-size:16px}
+#istart:disabled{opacity:.5;cursor:default}
+.gt:focus-visible,.pk:focus-visible,.chip:focus-visible{outline:3px solid var(--target);outline-offset:-3px}
+</style>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introT">
+ <div id="icard">
+  <h2 id="introT">Whereland</h2>
+  <p id="how">A country lights up on an unlabelled world map. Type its name to score, or skip it and come back later.</p>
+  <div class="ihead"><h3>Choose your countries</h3><small>Win rate = named on the first try</small></div>
+  <div id="groups"></div>
+  <div id="pick" hidden>
+   <div class="ihead"><h3 id="pickT"></h3><div class="pacts"><button class="btn" type="button" data-act="pall">Select all</button><button class="btn" type="button" data-act="pnone">None</button><button class="btn" type="button" data-act="pweak">Weakest 10</button></div></div>
+   <ul id="chips"></ul>
+  </div>
+  <div class="ifoot">
+   <label class="tog"><input type="checkbox" id="terr"> Include territories</label>
+   <div class="row"><span id="icount" aria-live="polite"></span><button class="btn" id="resume" type="button">Back to game</button><button class="btn pri" id="istart" type="button" disabled>Loading map…</button></div>
+  </div>
  </div>
 </div>
 
@@ -153,6 +215,14 @@ button,input{font:inherit;color:inherit}
 const RENAME={'Antigua and Barb.':'Antigua and Barbuda','Bosnia and Herz.':'Bosnia and Herzegovina','Central African Rep.':'Central African Republic','Congo':'Republic of the Congo','Dem. Rep. Congo':'DR Congo','Dominican Rep.':'Dominican Republic','Eq. Guinea':'Equatorial Guinea','Macedonia':'North Macedonia','Marshall Is.':'Marshall Islands','S. Sudan':'South Sudan','Solomon Is.':'Solomon Islands','St. Kitts and Nevis':'Saint Kitts and Nevis','St. Vin. and Gren.':'Saint Vincent and the Grenadines','United States of America':'United States','eSwatini':'Eswatini','Vatican':'Vatican City','Faeroe Is.':'Faroe Islands','Falkland Is.':'Falkland Islands','Fr. Polynesia':'French Polynesia','Fr. S. Antarctic Lands':'French Southern Lands','British Virgin Is.':'British Virgin Islands','Cayman Is.':'Cayman Islands','Cook Is.':'Cook Islands','N. Cyprus':'Northern Cyprus','N. Mariana Is.':'Northern Mariana Islands','Pitcairn Is.':'Pitcairn Islands','S. Geo. and the Is.':'South Georgia and the South Sandwich Islands','Turks and Caicos Is.':'Turks and Caicos Islands','U.S. Virgin Is.':'U.S. Virgin Islands','W. Sahara':'Western Sahara','Wallis and Futuna Is.':'Wallis and Futuna','St-Barthélemy':'Saint Barthélemy','St-Martin':'Saint Martin','St. Pierre and Miquelon':'Saint Pierre and Miquelon','Heard I. and McDonald Is.':'Heard and McDonald Islands','Br. Indian Ocean Ter.':'British Indian Ocean Territory','Indian Ocean Ter.':'Australian Indian Ocean Territories','Ashmore and Cartier Is.':'Ashmore and Cartier Islands','São Tomé and Principe':'São Tomé and Príncipe'};
 const TERR=new Set(['American Samoa','Anguilla','Antarctica','Aruba','Ashmore and Cartier Is.','Bermuda','Br. Indian Ocean Ter.','British Virgin Is.','Cayman Is.','Cook Is.','Curaçao','Faeroe Is.','Falkland Is.','Fr. Polynesia','Fr. S. Antarctic Lands','Greenland','Guam','Guernsey','Heard I. and McDonald Is.','Hong Kong','Indian Ocean Ter.','Isle of Man','Jersey','Macao','Montserrat','N. Cyprus','N. Mariana Is.','New Caledonia','Niue','Norfolk Island','Pitcairn Is.','Puerto Rico','S. Geo. and the Is.','Saint Helena','Siachen Glacier','Sint Maarten','Somaliland','St-Barthélemy','St-Martin','St. Pierre and Miquelon','Turks and Caicos Is.','U.S. Virgin Is.','W. Sahara','Wallis and Futuna Is.','Åland']);
 const NOQUIZ=new Set(['Antarctica','Siachen Glacier','Ashmore and Cartier Is.','Indian Ocean Ter.','Heard I. and McDonald Is.']);
+const CONT={
+ 'Africa':"Algeria|Angola|Benin|Botswana|Burkina Faso|Burundi|Cabo Verde|Cameroon|Central African Rep.|Chad|Comoros|Congo|Côte d'Ivoire|Dem. Rep. Congo|Djibouti|Egypt|Eq. Guinea|Eritrea|eSwatini|Ethiopia|Gabon|Gambia|Ghana|Guinea|Guinea-Bissau|Kenya|Lesotho|Liberia|Libya|Madagascar|Malawi|Mali|Mauritania|Mauritius|Morocco|Mozambique|Namibia|Niger|Nigeria|Rwanda|São Tomé and Principe|Senegal|Seychelles|Sierra Leone|Somalia|South Africa|S. Sudan|Sudan|Tanzania|Togo|Tunisia|Uganda|Zambia|Zimbabwe|W. Sahara|Somaliland|Saint Helena|Fr. S. Antarctic Lands",
+ 'Asia':"Afghanistan|Armenia|Azerbaijan|Bahrain|Bangladesh|Bhutan|Brunei|Cambodia|China|Georgia|India|Indonesia|Iran|Iraq|Israel|Japan|Jordan|Kazakhstan|Kuwait|Kyrgyzstan|Laos|Lebanon|Malaysia|Maldives|Mongolia|Myanmar|Nepal|North Korea|Oman|Pakistan|Palestine|Philippines|Qatar|Saudi Arabia|Singapore|South Korea|Sri Lanka|Syria|Taiwan|Tajikistan|Thailand|Timor-Leste|Turkmenistan|United Arab Emirates|Uzbekistan|Vietnam|Yemen|Hong Kong|Macao|Br. Indian Ocean Ter.",
+ 'Europe':"Albania|Andorra|Austria|Belarus|Belgium|Bosnia and Herz.|Bulgaria|Croatia|Cyprus|Czechia|Denmark|Estonia|Finland|France|Germany|Greece|Hungary|Iceland|Ireland|Italy|Kosovo|Latvia|Liechtenstein|Lithuania|Luxembourg|Macedonia|Malta|Moldova|Monaco|Montenegro|Netherlands|Norway|Poland|Portugal|Romania|Russia|San Marino|Serbia|Slovakia|Slovenia|Spain|Sweden|Switzerland|Turkey|Ukraine|United Kingdom|Vatican|Faeroe Is.|Guernsey|Isle of Man|Jersey|Åland|N. Cyprus",
+ 'North America':"Antigua and Barb.|Bahamas|Barbados|Belize|Canada|Costa Rica|Cuba|Dominica|Dominican Rep.|El Salvador|Grenada|Guatemala|Haiti|Honduras|Jamaica|Mexico|Nicaragua|Panama|Saint Lucia|St. Kitts and Nevis|St. Vin. and Gren.|Trinidad and Tobago|United States of America|Anguilla|Aruba|Bermuda|British Virgin Is.|Cayman Is.|Curaçao|Greenland|Montserrat|Puerto Rico|Sint Maarten|St-Barthélemy|St-Martin|St. Pierre and Miquelon|Turks and Caicos Is.|U.S. Virgin Is.",
+ 'South America':"Argentina|Bolivia|Brazil|Chile|Colombia|Ecuador|Guyana|Paraguay|Peru|Suriname|Uruguay|Venezuela|Falkland Is.|S. Geo. and the Is.",
+ 'Oceania':"Australia|Fiji|Kiribati|Marshall Is.|Micronesia|Nauru|New Zealand|Palau|Papua New Guinea|Samoa|Solomon Is.|Tonga|Vanuatu|American Samoa|Cook Is.|Fr. Polynesia|Guam|N. Mariana Is.|New Caledonia|Niue|Norfolk Island|Pitcairn Is.|Wallis and Futuna Is."
+};
 const ALIAS={'United States':['USA','US','America','United States of America'],'United Kingdom':['UK','Britain','Great Britain','England'],'DR Congo':['Democratic Republic of the Congo','DRC','Congo-Kinshasa','Zaire'],'Republic of the Congo':['Congo','Congo-Brazzaville'],"Côte d'Ivoire":['Ivory Coast'],'Eswatini':['Swaziland'],'North Macedonia':['Macedonia'],'Myanmar':['Burma'],'Czechia':['Czech Republic'],'Timor-Leste':['East Timor'],'Cabo Verde':['Cape Verde'],'Netherlands':['Holland'],'South Korea':['Korea','Republic of Korea'],'North Korea':['DPRK'],'Vatican City':['Holy See','Vatican'],'Russia':['Russian Federation'],'Turkey':['Türkiye'],'United Arab Emirates':['UAE','Emirates'],'Bosnia and Herzegovina':['Bosnia'],'Micronesia':['Federated States of Micronesia'],'Palestine':['Palestinian Territories','State of Palestine'],'Vietnam':['Viet Nam'],'Brunei':['Brunei Darussalam'],'Laos':['Lao PDR'],'Central African Republic':['CAR'],'Saint Vincent and the Grenadines':['Saint Vincent','St Vincent'],'Saint Kitts and Nevis':['St Kitts'],'Trinidad and Tobago':['Trinidad'],'Antigua and Barbuda':['Antigua'],'Papua New Guinea':['PNG'],'Falkland Islands':['Malvinas'],'Faroe Islands':['Faeroe Islands']};
 
 const $=id=>document.getElementById(id);
@@ -163,7 +233,21 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const svg=d3.select('#map'),root=svg.append('g'),ring=svg.append('circle').attr('id','ring').attr('r',20).style('display','none');
 const mini=d3.select('#mini');
 let feats=[],paths,projection,path,W,H,entries=[];
-let queue=[],hist=[],pos=-1,st=new Map(),cur=null,busy=false,hi=0,shown=[],advanceT=null,missed=[],total=0;
+let queue=[],hist=[],pos=-1,st=new Map(),cur=null,busy=false,hi=0,shown=[],advanceT=null,missed=[],total=0,lastList=null,ready=false,byRaw=new Map(),openCont=null;
+
+// ---- countries by continent, per-country stats, saved selection
+const CONTS=Object.keys(CONT),POOL=[];
+for(const c of CONTS)for(const raw of CONT[c].split('|'))POOL.push({raw,name:RENAME[raw]||raw,cont:c,terr:TERR.has(raw)});
+POOL.sort((a,b)=>a.name.localeCompare(b.name));
+const readJSON=k=>{try{return JSON.parse(store.get(k)||'null')}catch(e){return null}};
+const stats=readJSON('whereland-stats')||{};
+function record(f,win){const s=S(f);if(!s||s.rec)return;s.rec=true;const r=stats[f.name]||(stats[f.name]=[0,0]);r[0]++;if(win)r[1]++;store.set('whereland-stats',JSON.stringify(stats))}
+function rateOf(list){let a=0,w=0;for(const e of list){const r=stats[e.name];if(r){a+=r[0];w+=r[1]}}return a?{a,w,p:Math.round(w/a*100)}:null}
+const savedSel=readJSON('whereland-sel');
+const sel=new Set(Array.isArray(savedSel)?savedSel:POOL.map(e=>e.name));
+const saveSel=()=>{store.set('whereland-sel',JSON.stringify([...sel]));store.set('whereland-terr',$('terr').checked?'1':'0')};
+const eligible=()=>{const t=$('terr').checked;return POOL.filter(e=>t||!e.terr)};
+const chosen=()=>eligible().filter(e=>sel.has(e.name));
 
 const zoom=d3.zoom().scaleExtent([1,60]).on('zoom',e=>{root.attr('transform',e.transform);placeRing(e.transform);drawVp(e.transform)});
 svg.call(zoom).on('dblclick.zoom',null);
@@ -269,8 +353,7 @@ function updStats(){
 function start(list){
  clearTimeout(advanceT);$('end').classList.remove('on');
  paths.classed('ok gave skip tgt',false);
- const terr=$('terr').checked;
- queue=shuffle(list?list.slice():feats.filter(f=>!NOQUIZ.has(f.raw)&&(terr||!f.territory)));
+ queue=shuffle((list||lastList||[]).slice());
  total=queue.length;st=new Map(queue.map(f=>[f,{res:null,wrong:0}]));hist=[];pos=-1;cur=null;go(0);
 }
 
@@ -306,7 +389,7 @@ function resolve(raw){
 }
 
 function settle(res,cls,txt){
- const s=S(cur);s.res=res;busy=true;inp.disabled=true;ctlState();shown=[];renderSug();
+ const s=S(cur);s.res=res;record(cur,res==='ok'&&!s.wrong);busy=true;inp.disabled=true;ctlState();shown=[];renderSug();
  paths.filter(d=>d===cur).classed('skip',false).classed(res,true);setFb(cls,txt);updStats();
  advanceT=setTimeout(forward,res==='ok'?1100:2200);
 }
@@ -329,6 +412,7 @@ function skip(){
 }
 
 function finish(){
+ for(const f of hist)if(!resolved(f))record(f,false);
  svg.transition().duration(900).call(zoom.transform,d3.zoomIdentity);
  if(cur)paths.filter(d=>d===cur).classed('tgt',false);
  inp.disabled=true;busy=true;cur=null;ctlState();
@@ -356,6 +440,7 @@ inp.addEventListener('keydown',e=>{
 });
 inp.addEventListener('blur',()=>setTimeout(()=>{shown=[];renderSug()},120));
 document.addEventListener('keydown',e=>{
+ if($('intro').classList.contains('on')){if(e.key==='Escape'&&cur){e.preventDefault();closeIntro()}return}
  if(e.target.closest&&e.target.closest('#bar'))return;
  if($('end').classList.contains('on')){
   if(e.key==='Tab'&&e.shiftKey&&hist.length){e.preventDefault();$('end').classList.remove('on');go(hist.length-1)}
@@ -375,9 +460,73 @@ $('revisit').onclick=()=>{$('end').classList.remove('on');go(hist.length-1)};
 // Keep the input focused (and the on-screen keyboard and suggestion list open) when tapping the game buttons
 for(const id of ['go','skip','back','give'])for(const t of ['pointerdown','mousedown'])$(id).addEventListener(t,e=>e.preventDefault());
 svg.on('click',()=>{if(!busy&&cur)inp.focus()});
-$('restart').onclick=()=>start();
-$('terr').onchange=()=>start();
+$('restart').onclick=()=>{if(lastList)start()};
+$('menu').onclick=openIntro;
+$('change').onclick=()=>{$('end').classList.remove('on');openIntro()};
 $('again').onclick=()=>start();
+
+// ---- intro screen
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+const tier=r=>!r?'':r.p>=80?'hi':r.p>=50?'mid':'lo';
+function renderIntro(){
+ const elig=eligible();
+ const groups=[{id:'',label:'All countries',list:elig},...CONTS.map(c=>({id:c,label:c,list:elig.filter(e=>e.cont===c)}))];
+ $('groups').replaceChildren(...groups.map(g=>{
+  const n=g.list.length,k=g.list.filter(e=>sel.has(e.name)).length,r=rateOf(g.list);
+  const box=el('div','grp'+(k===n&&n?' on':k?' part':''));
+  const b=el('button','gt');b.type='button';b.dataset.act='grp';b.dataset.id=g.id;
+  b.setAttribute('aria-pressed',k===n&&n?'true':k?'mixed':'false');
+  const t=el('span','t');t.append(el('span',null,g.label),el('span','ck',k===n&&n?'✓':''));
+  const m=el('span','m',(k&&k<n?k+' of '+n:n)+' '+(n===1?'country':'countries')+' · '+(r?r.p+'% win rate':'not played yet'));
+  const bar=el('span','wr');bar.setAttribute('aria-hidden','true');const fill=el('i');fill.style.width=(r?r.p:0)+'%';bar.append(fill);
+  b.append(t,m,bar);box.append(b);
+  if(g.id){const pk=el('button','pk',openCont===g.id?'Hide countries ▴':'Pick countries ▾');pk.type='button';pk.dataset.act='open';pk.dataset.id=g.id;pk.setAttribute('aria-expanded',openCont===g.id);pk.setAttribute('aria-controls','pick');box.append(pk)}
+  return box}));
+ const pick=$('pick');pick.hidden=!openCont;
+ if(openCont){
+  const list=elig.filter(e=>e.cont===openCont),k=list.filter(e=>sel.has(e.name)).length;
+  $('pickT').textContent=openCont+' · '+k+' of '+list.length+' selected';
+  $('chips').replaceChildren(...list.map(e=>{
+   const r=rateOf([e]),li=el('li'),b=el('button','chip');b.type='button';b.dataset.act='chip';b.dataset.name=e.name;
+   b.setAttribute('aria-pressed',sel.has(e.name));
+   const d=el('span','dot '+tier(r));d.setAttribute('aria-hidden','true');
+   const p=el('b',null,r?r.p+'%':'–');if(!r)p.setAttribute('aria-label','not played');
+   b.append(d,el('span',null,e.name),p);li.append(b);return li}));
+ }
+ const k=chosen().length;
+ $('icount').textContent=k+' '+(k===1?'country':'countries');
+ const s=$('istart');s.disabled=!ready||!k;s.textContent=!ready?'Loading map…':k?'Start':'Pick a country';
+ $('resume').style.display=cur?'':'none';
+}
+function openIntro(){clearTimeout(advanceT);renderIntro();$('intro').classList.add('on');$('icard').scrollTop=0;($('istart').disabled?$('icard'):$('istart')).focus({preventScroll:true})}
+function closeIntro(){$('intro').classList.remove('on');if(cur&&!busy)inp.focus()}
+$('icard').tabIndex=-1;
+$('icard').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const act=b.dataset.act,elig=eligible();
+ const inCont=c=>elig.filter(x=>!c||x.cont===c);
+ if(act==='grp'){const list=inCont(b.dataset.id),all=list.every(x=>sel.has(x.name));for(const x of list)all?sel.delete(x.name):sel.add(x.name)}
+ else if(act==='open')openCont=openCont===b.dataset.id?null:b.dataset.id;
+ else if(act==='chip'){const n=b.dataset.name;sel.has(n)?sel.delete(n):sel.add(n)}
+ else if(act==='pall'||act==='pnone')for(const x of inCont(openCont))act==='pall'?sel.add(x.name):sel.delete(x.name);
+ else if(act==='pweak'){
+  const list=inCont(openCont),played=list.filter(x=>stats[x.name]).sort((a,b)=>{const ra=stats[a.name],rb=stats[b.name];return ra[1]/ra[0]-rb[1]/rb[0]||rb[0]-ra[0]});
+  const picks=[...played,...list.filter(x=>!stats[x.name])].slice(0,10);
+  for(const x of list)sel.delete(x.name);for(const x of picks)sel.add(x.name);
+ }else return;
+ saveSel();
+ const focusKey=b.dataset.act+'|'+(b.dataset.id||b.dataset.name||'');
+ renderIntro();
+ const again=[...$('icard').querySelectorAll('[data-act]')].find(n=>n.dataset.act+'|'+(n.dataset.id||n.dataset.name||'')===focusKey);if(again)again.focus();
+});
+$('terr').checked=store.get('whereland-terr')==='1';
+$('terr').onchange=()=>{saveSel();renderIntro()};
+$('resume').onclick=closeIntro;
+$('istart').onclick=()=>{
+ const list=chosen().map(e=>byRaw.get(e.raw)).filter(Boolean);if(!list.length)return;
+ lastList=list;closeIntro();start();
+};
+openIntro();
 $('practice').onclick=()=>start(missed.slice());
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(cur)flyTo(cur)},150)});
 
@@ -394,7 +543,8 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout
   paths=root.append('g').selectAll('path').data(feats).join('path').attr('class','c');
   layout();buildMini();buildEntries();
   $('load').remove();
-  start();
+  byRaw=new Map(feats.map(f=>[f.raw,f]));ready=true;renderIntro();
+  if(!$('istart').disabled&&$('intro').classList.contains('on'))$('istart').focus({preventScroll:true});
  }catch(err){$('load').textContent='The map could not load. Reload the page to try again.';console.error(err)}
 })();
 }
