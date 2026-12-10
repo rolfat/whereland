@@ -151,7 +151,8 @@ button,input{font:inherit;color:inherit}
 #intro.on{display:grid}
 #icard{background:var(--panel);border-radius:18px;padding:24px;width:min(660px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 #icard h2{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;font-weight:300}
-#how{margin:0 0 20px;color:var(--muted)}
+#how{margin:0 0 14px;color:var(--muted)}
+.istartrow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 22px}
 .ihead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .ihead h3{margin:0;font-size:16px;font-weight:700}
 .ihead small{font-size:13px;color:var(--muted)}
@@ -182,10 +183,10 @@ button,input{font:inherit;color:inherit}
 .chip b{font-weight:700;font-variant-numeric:tabular-nums}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--skip);flex:none}
 .dot.hi{background:var(--ok)}.dot.mid{background:var(--target)}.dot.lo{background:var(--bad)}
-.ifoot{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-top:20px}
-.ifoot .row{align-items:center}
+.ifoot{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:16px}
+
 #icard:focus{outline:none}
-@media(max-width:520px){#icard{padding:18px 16px}#how{margin-bottom:14px}#groups{grid-template-columns:1fr 1fr;gap:8px}.gt{padding:8px 10px 6px}.gt .m{font-size:12px}.pk{padding:6px 10px;font-size:12px}}
+@media(max-width:520px){#icard{padding:18px 16px}#how{margin-bottom:12px}.istartrow{margin-bottom:16px}#groups{grid-template-columns:1fr 1fr;gap:8px}.gt{padding:8px 10px 6px}.gt .m{font-size:12px}.pk{padding:6px 10px;font-size:12px}}
 #icount{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 #istart{min-height:44px;padding:6px 24px;font-size:16px}
 #istart:disabled{opacity:.5;cursor:default}
@@ -195,6 +196,7 @@ button,input{font:inherit;color:inherit}
  <div id="icard">
   <h2 id="introT">Whereland</h2>
   <p id="how">A country lights up on an unlabelled world map. Type its name to score, or skip it and come back later.</p>
+  <div class="istartrow"><button class="btn pri" id="istart" type="button" disabled>Loading map…</button><button class="btn" id="resume" type="button">Back to game</button><span id="icount" aria-live="polite"></span></div>
   <div class="ihead"><h3>Choose your countries</h3><small>Win rate = named on the first try</small></div>
   <div id="groups"></div>
   <div id="pick" hidden>
@@ -203,7 +205,6 @@ button,input{font:inherit;color:inherit}
   </div>
   <div class="ifoot">
    <label class="tog"><input type="checkbox" id="terr"> Include territories</label>
-   <div class="row"><span id="icount" aria-live="polite"></span><button class="btn" id="resume" type="button">Back to game</button><button class="btn pri" id="istart" type="button" disabled>Loading map…</button></div>
   </div>
  </div>
 </div>
