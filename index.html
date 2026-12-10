@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit}
  </div>
  <div class="sp"></div>
  <div class="ctl">
-  <button class="btn" id="menu" type="button">Menu</button>
+  <button class="btn" id="menu" type="button">Pick countries</button>
   <button class="btn" id="restart" type="button">Restart</button>
  </div>
  <div id="prog"></div>
@@ -350,6 +350,30 @@ function updStats(){
  $('sLeft').textContent=queue.length+open;
  $('prog').style.width=(total?(ok+gave)/total*100:0)+'%';
  $('qn').textContent='Country '+(pos+1)+' of '+total;
+ saveGame();
+}
+
+// ---- the game in progress, saved so a reload picks up where it left off
+const GAME='whereland-game';
+function saveGame(){
+ if(!cur||!lastList)return;
+ const g={list:lastList.map(f=>f.raw),hist:hist.map(f=>f.raw),queue:queue.map(f=>f.raw),pos,total,
+  st:hist.map(f=>{const s=S(f);return [s.res,s.wrong,s.rec?1:0]})};
+ store.set(GAME,JSON.stringify(g));
+}
+const clearGame=()=>{try{localStorage.removeItem(GAME)}catch(e){}};
+function restoreGame(){
+ const g=readJSON(GAME);if(!g||!Array.isArray(g.hist)||!Array.isArray(g.queue)||!Array.isArray(g.list))return false;
+ const get=r=>byRaw.get(r),h=g.hist.map(get),q=g.queue.map(get);
+ if(!h.length||h.some(f=>!f)||q.some(f=>!f)){clearGame();return false}
+ lastList=g.list.map(get).filter(Boolean);
+ queue=q;hist=h;total=+g.total||h.length+q.length;
+ st=new Map([...h.map((f,i)=>{const a=g.st&&g.st[i]||[];return [f,{res:a[0]||null,wrong:+a[1]||0,rec:!!a[2]}]}),...q.map(f=>[f,{res:null,wrong:0}])]);
+ paths.classed('ok gave skip tgt',false);
+ for(const f of h){const r=S(f).res;if(r)paths.filter(d=>d===f).classed(r,true)}
+ cur=null;const p=Math.min(Math.max(+g.pos||0,0),h.length-1);
+ go(resolved(h[p])?p+1:p);
+ return true;
 }
 
 // GoatCounter event (no-op if the counter is blocked or not loaded yet)
@@ -419,6 +443,7 @@ function skip(){
 }
 
 function finish(){
+ clearGame();
  for(const f of hist)if(!resolved(f))record(f,false);
  svg.transition().duration(900).call(zoom.transform,d3.zoomIdentity);
  if(cur)paths.filter(d=>d===cur).classed('tgt',false);
@@ -529,11 +554,11 @@ $('icard').addEventListener('click',e=>{
 $('terr').checked=store.get('whereland-terr')==='1';
 $('terr').onchange=()=>{saveSel();renderIntro()};
 $('resume').onclick=closeIntro;
+const chosenFeats=()=>chosen().map(e=>byRaw.get(e.raw)).filter(Boolean);
 $('istart').onclick=()=>{
- const list=chosen().map(e=>byRaw.get(e.raw)).filter(Boolean);if(!list.length)return;
+ const list=chosenFeats();if(!list.length)return;
  lastList=list;closeIntro();track('quiz-start');start();
 };
-openIntro();
 $('practice').onclick=()=>{track('quiz-practice-missed');start(missed.slice())};
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(cur)flyTo(cur)},150)});
 
@@ -550,7 +575,11 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout
   paths=root.append('g').selectAll('path').data(feats).join('path').attr('class','c');
   layout();buildMini();buildEntries();
   $('load').remove();
-  byRaw=new Map(feats.map(f=>[f.raw,f]));ready=true;renderIntro();
+  byRaw=new Map(feats.map(f=>[f.raw,f]));ready=true;
+  // No intro on load: resume the saved game, or start one with the last (or default) selection.
+  if(restoreGame())track('quiz-resume');
+  else{const list=chosenFeats();if(list.length){lastList=list;track('quiz-start');start()}else openIntro()}
+  renderIntro();
   if(!$('istart').disabled&&$('intro').classList.contains('on'))$('istart').focus({preventScroll:true});
  }catch(err){$('load').textContent='The map could not load. Reload the page to try again.';console.error(err)}
 })();

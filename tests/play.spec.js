@@ -3,8 +3,8 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 
-// Serve D3 and topojson from node_modules instead of jsDelivr, and skip Google Fonts,
-// so the test does not depend on outside networks.
+// Serve D3 and topojson from node_modules instead of jsDelivr,
+// and stub Google Fonts and GoatCounter, so the test does not depend on outside networks.
 const modules = path.join(__dirname, '..', 'node_modules');
 const CDN = {
   'd3@7.9.0/dist/d3.min.js': path.join(modules, 'd3/dist/d3.min.js'),
@@ -21,6 +21,7 @@ async function open(page, countries) {
     return key ? route.fulfill({ path: CDN[key], contentType: 'application/javascript' }) : route.abort();
   });
   await page.route(/fonts\.googleapis\.com/, route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.route(/gc\.zgo\.at/, route => route.fulfill({ contentType: 'application/javascript', body: '' }));
   await page.addInitScript(sel => {
     // Only on the first load, so the test can check what the game saved.
     if (!sessionStorage.getItem('seeded')) {
@@ -37,8 +38,9 @@ async function open(page, countries) {
     });
   }, countries);
   await page.goto('/index.html');
-  await expect(page.locator('#intro')).toBeVisible();
-  await expect(page.locator('#istart')).toHaveText('Start', { timeout: 15_000 });
+  // No intro on load: the game starts straight away with the saved selection.
+  await expect(page.locator('#qn')).toHaveText(`Country 1 of ${countries.length}`, { timeout: 15_000 });
+  await expect(page.locator('#intro')).toBeHidden();
   return errors;
 }
 
@@ -58,11 +60,8 @@ async function nextCountry(page, name) {
   return target(page);
 }
 
-test('plays a short game from the intro screen to the end screen', async ({ page }) => {
+test('plays a short game from page load to the end screen', async ({ page }) => {
   const errors = await open(page, ['France', 'Japan', 'Brazil']);
-  await expect(page.locator('#icount')).toHaveText('3 countries');
-  await page.locator('#istart').click();
-  await expect(page.locator('#intro')).toBeHidden();
 
   const input = page.locator('#in');
   const seen = [];
@@ -106,20 +105,70 @@ test('plays a short game from the intro screen to the end screen', async ({ page
   await expect(page.locator('#revisit')).toBeVisible();
   await expect(page.locator('#practice')).toBeVisible();
 
-  // Stats were saved and show on the intro screen after a reload.
+  // Stats were saved and the finished game was cleared, so a reload starts a fresh game.
   const stats = await page.evaluate(() => JSON.parse(localStorage.getItem('whereland-stats') || '{}'));
   expect(Object.keys(stats).sort()).toEqual(['Brazil', 'France', 'Japan']);
+  expect(await page.evaluate(() => localStorage.getItem('whereland-game'))).toBeNull();
   await page.reload();
-  await expect(page.locator('#istart')).toHaveText('Start', { timeout: 15_000 });
+  await expect(page.locator('#qn')).toHaveText('Country 1 of 3', { timeout: 15_000 });
+  await expect(page.locator('#sOk')).toHaveText('0');
+
+  // The stats show in the country picker.
+  await page.locator('#menu').click();
+  await expect(page.locator('#intro')).toBeVisible();
   await expect(page.locator('#icount')).toHaveText('3 countries');
   await expect(page.locator('.grp').first()).toContainText('0% win rate');
 
   expect(errors).toEqual([]);
 });
 
+test('picks up where it left off after a reload', async ({ page }) => {
+  const errors = await open(page, ['France', 'Japan', 'Brazil', 'Kenya']);
+  const input = page.locator('#in');
+
+  // Answer the first country, then make a wrong guess on the second.
+  const first = await target(page);
+  await input.fill(first);
+  await input.press('Enter');
+  await said(page, `Correct — ${first}`);
+  const second = await nextCountry(page, first);
+  await input.fill(second === 'Chile' ? 'Peru' : 'Chile');
+  await input.press('Enter');
+  await expect(page.locator('#sBad')).toHaveText('1');
+
+  await page.reload();
+  await expect.poll(() => target(page), { timeout: 15_000 }).toBe(second);
+  await expect(page.locator('#intro')).toBeHidden();
+  await expect(page.locator('#qn')).toHaveText('Country 2 of 4');
+  await expect(page.locator('#sOk')).toHaveText('1');
+  await expect(page.locator('#sBad')).toHaveText('1');
+  await expect(page.locator('#sLeft')).toHaveText('3');
+  await expect(page.locator('#fb')).toHaveText('1 wrong guess so far — keep trying.');
+
+  // Back still reaches the answered country.
+  await page.locator('#back').click();
+  await expect.poll(() => target(page)).toBe(first);
+
+  // Picking new countries starts a new game, and that is what a reload resumes.
+  await page.locator('#menu').click();
+  await expect(page.locator('#intro')).toBeVisible();
+  await expect(page.locator('#resume')).toBeVisible();
+  await page.locator('[data-act="grp"][data-id=""]').click(); // All countries: select all
+  await page.locator('[data-act="grp"][data-id=""]').click(); // ...then none
+  await page.locator('[data-act="open"][data-id="Asia"]').click();
+  await page.locator('[data-act="chip"][data-name="Japan"]').click();
+  await page.locator('#istart').click();
+  await expect(page.locator('#intro')).toBeHidden();
+  await expect(page.locator('#qn')).toHaveText('Country 1 of 1');
+  await page.reload();
+  await expect.poll(() => target(page), { timeout: 15_000 }).toBe('Japan');
+  await expect(page.locator('#qn')).toHaveText('Country 1 of 1');
+
+  expect(errors).toEqual([]);
+});
+
 test('accepts aliases and moves with Tab and Shift+Tab', async ({ page }) => {
   const errors = await open(page, ['United States', 'United Kingdom']);
-  await page.locator('#istart').click();
   const input = page.locator('#in');
 
   const first = await target(page);
@@ -154,8 +203,11 @@ test('fits a phone screen and plays by tapping @mobile', async ({ page }) => {
     expect(b.y + b.height, `${sel} bottom edge`).toBeLessThanOrEqual(vw.height);
   };
 
-  // Intro screen: fits, two columns of groups, Start reachable.
+  // Country picker: opens from the top bar, fits, two columns of groups, Start reachable.
   expect(await noSideScroll()).toBe(true);
+  await inView('#menu');
+  await page.locator('#menu').tap();
+  await expect(page.locator('#intro')).toBeVisible();
   await inView('#icard');
   await inView('#istart');
   const cols = await page.locator('#groups').evaluate(g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
