@@ -351,6 +351,9 @@ function updStats(){
  $('qn').textContent='Country '+(pos+1)+' of '+total;
 }
 
+// GoatCounter event (no-op if the counter is blocked or not loaded yet)
+function track(name){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
+
 function start(list){
  clearTimeout(advanceT);$('end').classList.remove('on');
  paths.classed('ok gave skip tgt',false);
@@ -461,10 +464,10 @@ $('revisit').onclick=()=>{$('end').classList.remove('on');go(hist.length-1)};
 // Keep the input focused (and the on-screen keyboard and suggestion list open) when tapping the game buttons
 for(const id of ['go','skip','back','give'])for(const t of ['pointerdown','mousedown'])$(id).addEventListener(t,e=>e.preventDefault());
 svg.on('click',()=>{if(!busy&&cur)inp.focus()});
-$('restart').onclick=()=>{if(lastList)start()};
+$('restart').onclick=()=>{if(lastList){track('quiz-restart');start()}};
 $('menu').onclick=openIntro;
 $('change').onclick=()=>{$('end').classList.remove('on');openIntro()};
-$('again').onclick=()=>start();
+$('again').onclick=()=>{track('quiz-again');start()};
 
 // ---- intro screen
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
@@ -525,10 +528,10 @@ $('terr').onchange=()=>{saveSel();renderIntro()};
 $('resume').onclick=closeIntro;
 $('istart').onclick=()=>{
  const list=chosen().map(e=>byRaw.get(e.raw)).filter(Boolean);if(!list.length)return;
- lastList=list;closeIntro();start();
+ lastList=list;closeIntro();track('quiz-start');start();
 };
 openIntro();
-$('practice').onclick=()=>start(missed.slice());
+$('practice').onclick=()=>{track('quiz-practice-missed');start(missed.slice())};
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(cur)flyTo(cur)},150)});
 
 (async()=>{
@@ -550,5 +553,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout
 })();
 }
 </script>
+<!-- Pageview analytics: GoatCounter (cookieless, no consent banner needed) -->
+<script data-goatcounter="https://whereland.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
