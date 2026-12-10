@@ -1,0 +1,13 @@
+{
+  "name": "whereland",
+  "private": true,
+  "description": "Play tests for the Whereland geography quiz",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "d3": "7.9.0",
+    "topojson-client": "3.1.0"
+  }
+}
