@@ -16,3 +16,14 @@ Static site — `index.html` plus `countries-50m.json` (Natural Earth borders vi
 topojson-client load from jsDelivr.
 
 Hosted on GitHub Pages at https://whereland.olfat.org
+
+## Play test
+
+A headless-browser test plays a few rounds on desktop and one on a phone-sized screen
+(`tests/play.spec.js`). It runs on every pull request and push to main. To run it locally:
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
