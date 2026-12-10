@@ -224,10 +224,11 @@ const CONT={
  'South America':"Argentina|Bolivia|Brazil|Chile|Colombia|Ecuador|Guyana|Paraguay|Peru|Suriname|Uruguay|Venezuela|Falkland Is.|S. Geo. and the Is.",
  'Oceania':"Australia|Fiji|Kiribati|Marshall Is.|Micronesia|Nauru|New Zealand|Palau|Papua New Guinea|Samoa|Solomon Is.|Tonga|Vanuatu|American Samoa|Cook Is.|Fr. Polynesia|Guam|N. Mariana Is.|New Caledonia|Niue|Norfolk Island|Pitcairn Is.|Wallis and Futuna Is."
 };
-const ALIAS={'United States':['USA','US','America','United States of America'],'United Kingdom':['UK','Britain','Great Britain','England'],'DR Congo':['Democratic Republic of the Congo','DRC','Congo-Kinshasa','Zaire'],'Republic of the Congo':['Congo','Congo-Brazzaville'],"Côte d'Ivoire":['Ivory Coast'],'Eswatini':['Swaziland'],'North Macedonia':['Macedonia'],'Myanmar':['Burma'],'Czechia':['Czech Republic'],'Timor-Leste':['East Timor'],'Cabo Verde':['Cape Verde'],'Netherlands':['Holland'],'South Korea':['Korea','Republic of Korea'],'North Korea':['DPRK'],'Vatican City':['Holy See','Vatican'],'Russia':['Russian Federation'],'Turkey':['Türkiye'],'United Arab Emirates':['UAE','Emirates'],'Bosnia and Herzegovina':['Bosnia'],'Micronesia':['Federated States of Micronesia'],'Palestine':['Palestinian Territories','State of Palestine'],'Vietnam':['Viet Nam'],'Brunei':['Brunei Darussalam'],'Laos':['Lao PDR'],'Central African Republic':['CAR'],'Saint Vincent and the Grenadines':['Saint Vincent','St Vincent'],'Saint Kitts and Nevis':['St Kitts'],'Trinidad and Tobago':['Trinidad'],'Antigua and Barbuda':['Antigua'],'Papua New Guinea':['PNG'],'Falkland Islands':['Malvinas'],'Faroe Islands':['Faeroe Islands']};
+const ALIAS={'United States':['USA','US','America','United States of America'],'United Kingdom':['UK','Britain','Great Britain','England','United Kingdom of Great Britain and Northern Ireland'],'DR Congo':['Democratic Republic of the Congo','DRC','Congo-Kinshasa','Zaire','Congo DR','Democratic Republic of Congo'],'Republic of the Congo':['Congo','Congo-Brazzaville','Congo Republic'],"Côte d'Ivoire":['Ivory Coast','Cote d Ivoire'],'Eswatini':['Swaziland'],'North Macedonia':['Macedonia','FYROM','Republic of North Macedonia'],'Myanmar':['Burma'],'Czechia':['Czech Republic'],'Timor-Leste':['East Timor'],'Cabo Verde':['Cape Verde'],'Netherlands':['Holland'],'South Korea':['Korea','Republic of Korea','Korea South'],'North Korea':['DPRK',"Democratic People's Republic of Korea",'Korea North'],'Vatican City':['Holy See','Vatican'],'Russia':['Russian Federation'],'Turkey':['Türkiye'],'United Arab Emirates':['UAE','Emirates'],'Bosnia and Herzegovina':['Bosnia','Bosnia-Herzegovina'],'Micronesia':['Federated States of Micronesia','FSM'],'Palestine':['Palestinian Territories','State of Palestine','West Bank','Gaza','Gaza Strip'],'Vietnam':['Viet Nam'],'Brunei':['Brunei Darussalam'],'Laos':['Lao PDR',"Lao People's Democratic Republic",'Lao'],'Central African Republic':['CAR'],'Saint Vincent and the Grenadines':['Saint Vincent','St Vincent'],'Saint Kitts and Nevis':['St Kitts'],'Trinidad and Tobago':['Trinidad'],'Antigua and Barbuda':['Antigua'],'Papua New Guinea':['PNG'],'Falkland Islands':['Malvinas','Falklands'],'Faroe Islands':['Faeroe Islands','Faroes'],'China':["People's Republic of China",'PRC'],'Taiwan':['Republic of China','ROC','Chinese Taipei'],'Ireland':['Republic of Ireland','Eire'],'Saudi Arabia':['KSA'],'Iran':['Islamic Republic of Iran','Persia'],'Syria':['Syrian Arab Republic'],'Moldova':['Republic of Moldova'],'Tanzania':['United Republic of Tanzania'],'Kyrgyzstan':['Kyrgyz Republic'],'Bolivia':['Plurinational State of Bolivia'],'Venezuela':['Bolivarian Republic of Venezuela'],'Samoa':['Western Samoa'],'Macao':['Macau'],'Cayman Islands':['Caymans'],'Åland':['Åland Islands'],'French Southern Lands':['French Southern and Antarctic Lands','French Southern Territories','TAAF','Kerguelen Islands'],'British Indian Ocean Territory':['Chagos Islands','BIOT','Chagos Archipelago'],'U.S. Virgin Islands':['USVI','United States Virgin Islands','American Virgin Islands'],'British Virgin Islands':['BVI'],'Saint Barthélemy':['Saint Barts','Saint Barths','Saint Barth'],'Saint Helena':['Saint Helena, Ascension and Tristan da Cunha'],'Northern Mariana Islands':['Northern Marianas','CNMI'],'Wallis and Futuna':['Wallis and Futuna Islands'],'South Georgia and the South Sandwich Islands':['South Sandwich Islands'],'Northern Cyprus':['Turkish Republic of Northern Cyprus','TRNC'],'Western Sahara':['Sahrawi Republic','Sahrawi Arab Democratic Republic','SADR'],'French Polynesia':['Tahiti'],'Pitcairn Islands':['Pitcairn'],'Turks and Caicos Islands':['TCI']};
 
 const $=id=>document.getElementById(id);
-const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/['’`]/g,'').replace(/&/g,' and ').replace(/\bst\.?(?=\s)/g,'saint').replace(/[^a-z0-9]+/g,' ').replace(/\bthe\b/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/['’`.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\bst\b/g,'saint').replace(/\bthe\b/g,' ').replace(/\s+/g,' ').trim();
+const tight=s=>s.replace(/ /g,'');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -321,10 +322,10 @@ function buildEntries(){
 }
 
 function suggest(qRaw){
- const q=norm(qRaw);if(!q)return[];
+ const q=norm(qRaw),qt=tight(q);if(!q)return[];
  const seen=new Map();
  for(const e of entries){
-  let s=e.key.startsWith(q)?0:e.key.split(' ').some(w=>w.startsWith(q))?1:e.key.includes(q)?2:9;
+  let s=e.key.startsWith(q)||tight(e.key).startsWith(qt)?0:e.key.split(' ').some(w=>w.startsWith(q))?1:tight(e.key).includes(qt)?2:9;
   if(s===9)continue;if(e.alias)s+=.5;
   const prev=seen.get(e.canon);if(!prev||s<prev.s)seen.set(e.canon,{...e,s});
  }
@@ -388,7 +389,9 @@ const back=()=>{if(pos>0)go(pos-1)};
 
 function resolve(raw){
  const q=norm(raw);if(!q)return null;
- const ex=entries.find(e=>e.key===q);if(ex)return ex.canon;
+ // also accept spacing differences ("Cote dIvoire", "Hongkong") and inverted forms ("Korea, South")
+ const parts=raw.split(','),flip=parts.length===2?norm(parts[1]+' '+parts[0]):null;
+ const ex=entries.find(e=>e.key===q)||entries.find(e=>tight(e.key)===tight(q))||(flip&&entries.find(e=>e.key===flip));if(ex)return ex.canon;
  return shown[hi]?shown[hi].canon:null;
 }
 
